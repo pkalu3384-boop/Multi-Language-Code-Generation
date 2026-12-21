@@ -1,0 +1,10 @@
+node_modules/
+dist/
+instance/
+__pycache__/
+.sites-runtime/
+.venv/
+*.pyc
+*.db
+*.sqlite*
+.env
