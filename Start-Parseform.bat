@@ -1,12 +1,18 @@
 @echo off
-setlocal
+setlocal DisableDelayedExpansion
 cd /d "%~dp0"
 if exist ".venv\Scripts\python.exe" goto deps
+echo Preparing Parseform for the first launch...
 where py >nul 2>nul
 if errorlevel 1 (
   python -m venv .venv
 ) else (
-  py -3 -m venv .venv
+  py -0p 2>nul | "%SystemRoot%\System32\findstr.exe" /L /C:"3.12" >nul
+  if errorlevel 1 (
+    py -3 -m venv .venv
+  ) else (
+    py -3.12 -m venv .venv
+  )
 )
 if errorlevel 1 goto failed
 :deps
@@ -19,6 +25,8 @@ if errorlevel 1 goto failed
 if errorlevel 1 goto failed
 exit /b 0
 :failed
-echo Could not start. Check 64-bit Python 3.11 or 3.12 and your network for the first install.
+echo Could not start. Check the error above and your internet connection for the first install.
+echo If Python is missing, install 64-bit Python 3.12 from https://www.python.org/downloads/windows/
+echo Enable the Python launcher or add Python to PATH. Then rerun Start-Parseform.bat.
 pause
 exit /b 1

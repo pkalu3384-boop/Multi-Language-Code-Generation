@@ -16,12 +16,14 @@ import {
   Trash2,
 } from "lucide-react";
 import { compile } from "../compiler/index.js";
-import { api } from "./api.js";
+import { api, localApp } from "./api.js";
 import { examples } from "./examples.js";
 import { Header, Title, Modal, Lang, names, steps, nav, Code, CodeActions, Pipeline } from "./ui.jsx";
 import { Guide, Picker, Gallery, Analysis, HomePage, HistoryPage } from "./pages.jsx";
 import { simulatorWorker } from "./resources.js";
+import { AIAnalysis, AIOrigin, AIResponse, ModeBar, Setup, useOllama } from "./ollama.jsx";
 import "./styles.css";
+import "./ollama.css";
 const demo = compile(examples[0][2], "python");
 const route = () => {
   const [p, k] = location.hash.slice(1).split("/");
@@ -177,6 +179,15 @@ function App() {
       return "dark";
     }
   });
+  const ai = useOllama();
+  const [mode, setMode] = useState(() => {
+    if (!localApp) return "compiler";
+    try {
+      const saved = localStorage.getItem("parseform.mode");
+      if (["compiler", "hybrid", "ollama"].includes(saved)) return saved;
+    } catch {}
+    return "hybrid";
+  });
   const [text, write] = useState(examples[0][2]),
     [lang, select] = useState(""),
     [input, setInput] = useState(examples[0][3]);
@@ -232,6 +243,14 @@ function App() {
     fail(null);
     preview(false);
   };
+  function switchMode(next) {
+    if (next === mode) return;
+    reset();
+    setMode(next);
+    try {
+      localStorage.setItem("parseform.mode", next);
+    } catch {}
+  }
   function edit(v) {
     reset();
     write(v);
@@ -244,6 +263,7 @@ function App() {
   }
   function load(e) {
     reset();
+    if (e[1] === "Local AI" && mode === "compiler") switchMode("hybrid");
     write(e[2]);
     setInput(e[3]);
     open("");
@@ -255,6 +275,13 @@ function App() {
     write(r.text);
     select(r.language);
     setInput("");
+    setMode(r.mode || "compiler");
+    if (r.engine === "ollama") {
+      setProgram(r);
+      if (ai.service.models.includes(r.model)) ai.choose(r.model);
+      location.hash = "workspace";
+      return;
+    }
     const p = compile(r.text, r.language);
     if (p.error) fail(p);
     else setProgram({ ...p, code: r.code });
@@ -272,10 +299,14 @@ function App() {
       fail({ error: "Select a target language to generate code." });
       return;
     }
+    if (mode === "ollama" && !ai.model) {
+      open("setup");
+      return;
+    }
     const id = ++revision.current;
     loading(true);
     try {
-      const p = await api.generate(text, lang);
+      const p = await api.generate(text, lang, mode, ai.model);
       if (id !== revision.current) return;
       preview(false);
       if (p.error) {
@@ -284,7 +315,9 @@ function App() {
         return;
       }
       setProgram(p);
-      notify(p.warning || names[lang] + " code generated");
+      notify(
+        p.warning || (p.engine === "ollama" ? "Ollama answer ready" : names[lang] + " code generated"),
+      );
       if (window.innerWidth <= 850)
         requestAnimationFrame(() => right.current?.scrollIntoView({ behavior: "smooth" }));
     } catch (e) {
@@ -303,7 +336,7 @@ function App() {
     window.addEventListener("keydown", fn);
     return () => window.removeEventListener("keydown", fn);
   });
-  const shown = program || (pristine ? demo : null);
+  const shown = program || (pristine && mode !== "ollama" ? demo : null);
   const close = () => open("");
   return (
     <>
@@ -318,14 +351,21 @@ function App() {
           <>
             <Title
               title="Code workspace"
-              desc="Translate plain English algorithms into executable code."
+              desc={
+                localApp
+                  ? "Translate algorithms or ask a programming question on your laptop."
+                  : "Translate plain English algorithms into executable code."
+              }
             />
+            {localApp && (
+              <ModeBar mode={mode} change={switchMode} ai={ai} settings={() => open("setup")} />
+            )}
             <div className="workspace">
               <section className="panel input-panel">
                 <div className="line panel-head">
                   <h2>
                     <Text />
-                    English input
+                    {mode === "ollama" ? "Programming question" : "English input"}
                   </h2>
                   <button
                     className="secondary examples"
@@ -355,7 +395,11 @@ function App() {
                       onScroll={(e) => {
                         gutter.current.scrollTop = e.target.scrollTop;
                       }}
-                      placeholder="Ask the user for two numbers and print their sum."
+                      placeholder={
+                        mode === "ollama"
+                          ? "Explain binary search and write a working example."
+                          : "Ask the user for two numbers and print their sum."
+                      }
                       aria-label="English algorithm"
                     />
                   </div>
@@ -387,14 +431,35 @@ function App() {
                     <div className="error" role="alert">
                       <AlertCircle />
                       <div>
+                        {error.diagnostic && (
+                          <p>
+                            Line {error.diagnostic.line} · {error.diagnostic.error}
+                          </p>
+                        )}
                         {error.line && <b>Line {error.line} · </b>}
                         {error.error}
+                        {error.setup && (
+                          <button className="ai-help" onClick={() => open("setup")}>
+                            Ollama setup
+                          </button>
+                        )}
+                        {localApp && error.line && mode === "compiler" && (
+                          <button className="ai-help" onClick={() => switchMode("ollama")}>
+                            Switch to Ollama
+                          </button>
+                        )}
                       </div>
                     </div>
                   )}
                   <button className="generate primary" onClick={generate} disabled={busy}>
                     {program ? <RefreshCw /> : <Sparkles />}
-                    {busy ? "Generating…" : program ? "Regenerate code" : "Generate code"}
+                    {busy
+                      ? "Generating…"
+                      : mode === "ollama"
+                        ? "Ask Ollama"
+                        : program
+                          ? "Regenerate code"
+                          : "Generate code"}
                     <kbd>
                       Ctrl <CornerDownLeft />
                     </kbd>
@@ -405,11 +470,17 @@ function App() {
                 <div className="line panel-head">
                   <h2>
                     <CodeXml />
-                    Generated code
+                    {program?.engine === "ollama" ? "AI draft" : "Generated code"}
                   </h2>
                   <CodeActions program={shown} notify={notify} expand={() => open("expanded")} />
                 </div>
-                {shown ? (
+                {busy && mode !== "compiler" ? (
+                  <div className="code paper waiting" role="status">
+                    <Sparkles />
+                    <strong>Working on your question…</strong>
+                    <span>The first model load can take a few minutes.</span>
+                  </div>
+                ) : shown ? (
                   <Code program={shown} sample={!program} />
                 ) : (
                   <div className="code paper waiting">
@@ -417,15 +488,33 @@ function App() {
                     <strong>{lang ? names[lang] + " output" : "Source code"}</strong>
                     <span>
                       {lang
-                        ? "Click Generate code to translate your algorithm."
+                        ? mode === "ollama"
+                          ? "Click Ask Ollama to get code and an explanation."
+                          : "Click Generate code to translate your algorithm."
                         : "Select a language and generate your code."}
                     </span>
                   </div>
                 )}
-                <Console result={program} enabled={enabled} input={input} setInput={setInput} />
+                {program?.engine === "ollama" ? (
+                  <AIResponse key={program.code} program={program} go={() => jump("source")} />
+                ) : mode === "ollama" ? (
+                  <div className="ai-origin">
+                    <Info />
+                    <p>
+                      Ollama gives you a code draft, an explanation and an example. Review and test the
+                      draft before using it.
+                    </p>
+                  </div>
+                ) : (
+                  <Console result={program} enabled={enabled} input={input} setInput={setInput} />
+                )}
               </section>
             </div>
-            <Pipeline jump={jump} />
+            {program?.engine === "ollama" ? (
+              <AIOrigin program={program} />
+            ) : (
+              mode !== "ollama" && <Pipeline jump={jump} />
+            )}
           </>
         ) : page === "home" ? (
           <HomePage load={load} />
@@ -433,6 +522,18 @@ function App() {
           <Gallery load={load} />
         ) : page === "history" ? (
           <HistoryPage reopen={reopen} notify={notify} />
+        ) : program?.engine === "ollama" ? (
+          <AIAnalysis program={program} notify={notify} />
+        ) : mode === "ollama" ? (
+          <>
+            <Title
+              title="AI answer details"
+              desc="Ask a question to see the model, explanation and example here. Select Compiler to inspect grammar and IR."
+            />
+            <a className="secondary" href="#workspace">
+              Back to workspace
+            </a>
+          </>
         ) : (
           <Analysis
             program={program || demo}
@@ -443,6 +544,11 @@ function App() {
           />
         )}
       </main>
+      {modal === "setup" && localApp && (
+        <Modal title="Ollama setup" close={close}>
+          <Setup ai={ai} close={close} />
+        </Modal>
+      )}
       {modal === "examples" && (
         <Modal title="Example programs" close={close}>
           <Picker load={load} />

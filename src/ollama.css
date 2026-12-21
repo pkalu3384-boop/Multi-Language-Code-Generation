@@ -1,0 +1,239 @@
+.mode-bar,
+.mode-list,
+.model-button,
+.model-status strong,
+.ai-origin,
+.model-tip {
+  display: flex;
+  align-items: center;
+}
+.mode-bar {
+  margin: -5px 0 20px;
+  gap: 17px;
+  justify-content: space-between;
+}
+.mode-list {
+  gap: 3px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+}
+.mode-list button,
+.model-button {
+  color: var(--mid);
+  border-radius: 8px;
+  font-size: 0.88rem;
+  padding: 10px 14px;
+  white-space: nowrap;
+  gap: 8px;
+}
+.mode-list button[aria-pressed="true"] {
+  background: linear-gradient(115deg, #7745d8, #455bcc);
+  color: #fff;
+  box-shadow: inset 0 1px #ffffff3d;
+}
+.mode-list button:hover:not([aria-pressed="true"]),
+.model-button:hover {
+  background: var(--hover);
+}
+.mode-hint {
+  flex: 1;
+  color: var(--dim);
+  font-size: 0.89rem;
+}
+.model-button {
+  min-width: 0;
+  max-width: 31%;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.model-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.model-button svg:first-child,
+.model-status svg,
+.ai-origin > svg,
+.model-tip svg {
+  color: var(--accent);
+}
+.ai-setup,
+.model-status,
+.model-offer,
+.model-status label {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+.model-status,
+.model-offer,
+.ai-origin {
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.model-status strong {
+  gap: 8px;
+  font-size: 0.96rem;
+}
+.model-status .line {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.model-status .secondary,
+.model-offer .secondary {
+  background: var(--panel);
+  justify-self: start;
+}
+.model-status a {
+  margin-top: 12px;
+}
+.model-status label {
+  gap: 7px;
+  font-weight: 550;
+  font-size: 0.9rem;
+}
+.select-model {
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+.select-model select {
+  font: inherit;
+  appearance: none;
+  padding: 11px 42px 11px 13px;
+  color: var(--fg);
+  background: var(--panel);
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-overflow: ellipsis;
+}
+.select-model svg {
+  position: absolute;
+  top: calc(50% - 9px);
+  right: 12px;
+  pointer-events: none;
+}
+.ai-setup p,
+.ai-origin p {
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+.model-tip {
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--mid);
+  align-items: flex-start;
+}
+.ai-help {
+  color: var(--accent);
+  margin-left: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ai-origin {
+  margin-top: 18px;
+  gap: 13px;
+  align-items: flex-start;
+}
+.ai-origin > svg {
+  margin-top: 4px;
+}
+.ai-origin strong {
+  font-weight: 590;
+  overflow-wrap: anywhere;
+}
+.ai-origin p {
+  margin-top: 3px;
+}
+.ai-response {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-top: 20px;
+}
+.ai-prose {
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  height: 110px;
+  flex: auto;
+  background: var(--bg);
+  padding: 13px 16px;
+  font-size: 0.94rem;
+  color: var(--mid);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.ai-detail {
+  color: var(--accent);
+}
+.ai-steps {
+  margin-top: 20px;
+}
+.ai-steps p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 12px 0 24px;
+  color: var(--mid);
+}
+.analysis-origin h3 {
+  margin-top: 20px;
+}
+@media (max-width: 1040px) {
+  .mode-hint {
+    display: none;
+  }
+  .model-button {
+    max-width: 45%;
+  }
+}
+@media (max-width: 720px) {
+  .mode-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 0;
+  }
+  .mode-list button {
+    flex: 1;
+    padding: 9px 6px;
+    gap: 5px;
+    font-size: 0.82rem;
+  }
+  .mode-list button svg {
+    width: 16px;
+    height: 16px;
+  }
+  .model-button {
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+  .model-button svg:last-child {
+    margin-left: auto;
+  }
+  .ai-setup {
+    gap: 12px;
+  }
+  .model-status,
+  .model-offer {
+    padding: 14px;
+  }
+}
+@media (max-width: 390px) {
+  .mode-list button svg {
+    display: none;
+  }
+  .mode-list button {
+    font-size: 0.8rem;
+  }
+  .model-status strong {
+    font-size: 0.88rem;
+  }
+}

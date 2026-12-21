@@ -21,8 +21,11 @@ export const api = {
     if (localApp) return request("history/" + id, "DELETE");
     localStorage.setItem(key, JSON.stringify(stored().filter((x) => x.id !== id)));
   },
-  async generate(text, language) {
-    if (localApp) return request("generate", "POST", { text, language });
+  models: () => request("ollama"),
+  installModel: (starter) => request("ollama/download", "POST", { confirm: starter }),
+  downloadProgress: () => request("ollama/progress"),
+  async generate(text, language, mode = "compiler", model = "") {
+    if (localApp) return request("generate", "POST", { text, language, mode, model });
     const r = compile(text, language);
     if (!r.error) {
       try {

@@ -24,7 +24,49 @@ const categories = {
   Loops: Repeat2,
   Arrays: ListOrdered,
   Functions: FunctionSquare,
+  ...(localApp ? { "Local AI": Binary } : {}),
 };
+const library = localApp
+  ? [
+      ...examples,
+      [
+        "Binary search",
+        "Local AI",
+        "Implement binary search on a sorted array. Show an example and explain the time complexity.",
+        "",
+      ],
+      [
+        "Quicksort",
+        "Local AI",
+        "Write quicksort using a partition function. Explain how the pivot works and test it on duplicates.",
+        "",
+      ],
+      [
+        "Linked list",
+        "Local AI",
+        "Create a singly linked list with insertion, deletion and traversal. Explain the edge cases.",
+        "",
+      ],
+      [
+        "Shortest paths",
+        "Local AI",
+        "Use Dijkstra's algorithm to find distances from one vertex in a weighted graph with nonnegative weights.",
+        "",
+      ],
+      [
+        "Dynamic programming",
+        "Local AI",
+        "Find the length of the longest common subsequence of two strings using dynamic programming. Explain the recurrence.",
+        "",
+      ],
+      [
+        "Recursion",
+        "Local AI",
+        "Explain how recursion works using a small recursive function with a clear base case.",
+        "",
+      ],
+    ]
+  : examples;
 export function Gallery({ load, small = false }) {
   const [filter, set] = useState("All");
   return (
@@ -45,7 +87,7 @@ export function Gallery({ load, small = false }) {
         </>
       )}
       <div className="cards">
-        {examples
+        {library
           .slice(0, small ? 3 : undefined)
           .filter((e) => filter === "All" || e[1] === filter)
           .map((e) => {
@@ -143,7 +185,7 @@ export function HomePage({ load }) {
 }
 export function Picker({ load }) {
   const [q, set] = useState("");
-  const rows = examples.filter((e) => e.slice(0, 3).join(" ").toLowerCase().includes(q.toLowerCase()));
+  const rows = library.filter((e) => e.slice(0, 3).join(" ").toLowerCase().includes(q.toLowerCase()));
   return (
     <>
       <label className="search">
@@ -270,7 +312,8 @@ export function HistoryPage({ reopen, notify }) {
               <button className="rec-body" onClick={() => reopen(r)}>
                 <strong>{r.text}</strong>
                 <small>
-                  {names[r.language]} · {new Date(r.created).toLocaleString()}
+                  {names[r.language]} · {r.engine === "ollama" ? r.model + " · " : ""}
+                  {new Date(r.created).toLocaleString()}
                 </small>
               </button>
               {confirm === r.id ? (
