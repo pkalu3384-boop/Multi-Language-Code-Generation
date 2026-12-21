@@ -25,6 +25,7 @@ import {
   ListTree,
   SquareCode,
 } from "lucide-react";
+import { asset } from "./resources.js";
 import { targets } from "../compiler/index.js";
 export const names = { python: "Python", c: "C", cpp: "C++", java: "Java" };
 export const nav = {
@@ -42,11 +43,11 @@ export const steps = [
 ];
 export const Logo = () => (
   <a href="#home" className="logo">
-    <img src="/mark.svg" alt="" />
+    <img src={asset("/mark.svg")} alt="" />
     Parseform
   </a>
 );
-export const Lang = ({ id }) => <img className={"lang " + id} alt="" src={"/assets/" + id + ".svg"} />;
+export const Lang = ({ id }) => <img className={"lang " + id} alt="" src={asset("/assets/" + id + ".svg")} />;
 export const IconButton = ({ tip, children, ...props }) => (
   <button type="button" className="icon-btn" aria-label={tip} title={tip} {...props}>
     {children}

@@ -20,6 +20,7 @@ import { api } from "./api.js";
 import { examples } from "./examples.js";
 import { Header, Title, Modal, Lang, names, steps, nav, Code, CodeActions, Pipeline } from "./ui.jsx";
 import { Guide, Picker, Gallery, Analysis, HomePage, HistoryPage } from "./pages.jsx";
+import { simulatorWorker } from "./resources.js";
 import "./styles.css";
 const demo = compile(examples[0][2], "python");
 const route = () => {
@@ -60,7 +61,7 @@ function Console({ result, enabled, input, setInput }) {
       return;
     }
     try {
-      const w = (worker.current = new Worker("/work.js"));
+      const w = (worker.current = simulatorWorker());
       const timeout = setTimeout(() => {
         w.terminate();
         done({ error: "Simulation timed out." });

@@ -8,7 +8,19 @@ CSA1407 - COMPILER DESIGN
 
 Parseform translates structured English into Python, C, C++ and Java. A deterministic compiler recognizes a restricted grammar, checks names and types, builds a shared intermediate representation (IR) and emits one source file. It needs no AI account or API key. The React assets, fonts, highlighting and compiler bundle are included.
 
-## Run on Windows
+## Open from the Windows desktop
+
+1. Download this repository with **Code → Download ZIP** and extract it.
+2. Open the **desktop** folder and double-click **Install-Parseform.bat** once.
+3. Parseform opens immediately. Use the **Parseform** desktop icon next time. You can also pin the shortcut to the taskbar for single-click access.
+
+The installer copies the standalone HTML and icon to `%LOCALAPPDATA%\Parseform\Desktop` for your Windows account. It uses the Windows desktop location, including redirected desktops. It opens an app window in Edge or Chrome when available, with the default HTML application as a fallback. It requires no Python, administrator access or package downloads. Run the installer again from a newer extracted copy to update it.
+
+**Portable option** — Open [Parseform.html](desktop/Parseform.html) after downloading the file. You can move this one file to your desktop or a USB drive. The compiler, examples, analysis and IR simulator are embedded. History depends on the browser and file location. Keep the file in the same place to retain local history. The desktop version does not use the Flask database or a remote runner.
+
+To remove the installed shortcut, delete the Parseform desktop icon and the `%LOCALAPPDATA%\Parseform\Desktop` folder. Browser data is managed separately.
+
+## Run the full Flask and SQLite version on Windows
 
 1. Extract the entire ZIP to a writable folder.
 2. Use 64-bit Python 3.11 or 3.12. If you install Python, enable the launcher or add Python to PATH.
@@ -103,7 +115,7 @@ npm test
 python -m unittest discover -s tests -v
 ```
 
-Use the virtual environment's Python for the last command. Restart Flask after rebuilding. The build bundles both the browser app and the compiler used by Flask.
+Use the virtual environment's Python for the last command. Restart Flask after rebuilding. The build bundles the browser app, the compiler used by Flask and the self-contained desktop/Parseform.html file.
 
 For a separate offline cross-language test, use a Linux development machine with python3, gcc, g++, and a JDK with Java source-file mode. Run `node tests/native.mjs`. This script compiles or runs only the included test fixtures in a temporary directory. It does not accept external programs and is never invoked by the web application.
 

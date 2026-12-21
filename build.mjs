@@ -49,3 +49,5 @@ for (const pkg of [
   }
 }
 await writeFile("dist/licenses.txt", notice);
+
+await import("./desktop.mjs");
